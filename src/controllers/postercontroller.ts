@@ -30,3 +30,37 @@ export async function getPosterById(
 
   response.json(poster);
 }
+
+export async function createPoster(
+  request: Request,
+  response: Response,
+): Promise<void> {
+  const body = request.body;
+
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    response.status(400).json({ error: "Ugyldige plakatdata" });
+    return;
+  }
+
+  const { name, slug, description, image, width, height, price, stock } = body;
+
+  if (
+    typeof name !== "string" || !name.trim() ||
+    typeof slug !== "string" || !slug.trim() ||
+    typeof description !== "string" ||
+    typeof image !== "string" ||
+    !Number.isInteger(width) || width <= 0 ||
+    !Number.isInteger(height) || height <= 0 ||
+    typeof price !== "number" || !Number.isFinite(price) || price < 0 ||
+    !Number.isInteger(stock) || stock < 0
+  ) {
+    response.status(400).json({ error: "Ugyldige plakatdata" });
+    return;
+  }
+
+  const poster = await prisma.poster.create({
+    data: { name, slug, description, image, width, height, price, stock },
+  });
+
+  response.status(201).json(poster);
+}
